@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Kiama card</title><style>body{font-family:Georgia,serif;background:#fff;color:#1b1b1b;margin:0;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:28px 20px 60px}h1{color:#C1121F;font-size:28px;margin:0}.sub{color:#8F3B3B;margin:2px 0 18px}
+.q{margin:14px 0}.q b{display:block;color:#C1121F;font-size:14px}.foot{color:#777;font-size:13px;margin-top:28px;border-top:1px solid #eee;padding-top:12px}</style></head><body><main id="m">Loading...</main>
+<script>
+const B='https://qjwjiqjwvikdpnbulpcj.supabase.co',K='sb_publishable_dtk1XdjpuNlKJG2-cOqrtg_ild-ZBZS';
+const m=document.getElementById('m'),esc=s=>String(s??'').replace(/[&<>"]/g,c=({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t=location.hash.slice(1);
+fetch(B+'/rest/v1/rpc/shared_card',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({t})})
+.then(r=>r.json()).then(c=>{
+ if(!c||!c.first_name){m.innerHTML='<h1>This link has ended</h1><p>Kiama links work for 1 day. Ask for a new one.</p>';return}
+ const place=[c.city,c.state,c.country].filter(Boolean).join(', ');
+ let a=c.answers;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a=null}}
+ const rows=Array.isArray(a)?a.map(x=>typeof x==='string'?['',x]:[x.q||x.prompt||x.question,x.a||x.answer||x.text]):(a&&typeof a==='object'?Object.entries(a):[]);
+ m.innerHTML=`<h1>${esc(c.first_name)}, ${esc(c.age)}</h1><div class="sub">${esc(place)}</div>`
+ +(c.church?`<div class="q"><b>Church</b>${esc(c.church)}</div>`:'')+(c.denomination?`<div class="q"><b>Denomination</b>${esc(c.denomination)}</div>`:'')
+ +rows.filter(r=>r[1]).map(r=>`<div class="q">${r[0]?'<b>'+esc(r[0])+'</b>':''}${esc(r[1])}</div>`).join('')
+ +`<div class="foot">Shared from Kiama with ${esc(c.first_name)}'s permission. No photos or contact details. This link ends ${esc(new Date(c.expires_at).toLocaleString())}.</div>`;
+}).catch(()=>{m.textContent='Could not load. Try again.'});
+</script></body></html>
